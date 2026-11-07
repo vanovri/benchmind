@@ -1,31 +1,32 @@
 """BenchMind Triage Adapter — unit + adversarial validator tests (Baseten Muse Spark Open)."""
 import os
-import struct
-import zlib
+
 import pytest
+
+import benchmind.baseten_adapter
+import benchmind.muse_spark  # noqa: F401
 from benchmind.triage import (
-    BASETEN_API_URL,
-    BASETEN_BASE_URL,
-    BASETEN_MODEL_ID,
-    BASETEN_MODEL,
     ALLOWED_EVIDENCE_IDS,
     ALLOWED_FINDING_IDS,
-    TriageValidationError,
+    BASETEN_API_URL,
+    BASETEN_BASE_URL,
+    BASETEN_MODEL,
+    BASETEN_MODEL_ID,
+    BasetenMuseSparkClient,
     HallucinatedEvidenceError,
     HallucinatedFindingError,
+    MuseSparkOpenTriageAdapter,
+    TriageValidationError,
     WithheldEvidenceViolation,
+    deterministic_offline_triage,
+    get_baseten_api_key,
     validate_evidence_ids,
     validate_finding_ids,
     validate_hardware_evaluated,
     validate_triage_response,
     validate_triage_schema,
-    deterministic_offline_triage,
-    MuseSparkOpenTriageAdapter,
-    BasetenMuseSparkClient,
-    get_baseten_api_key,
 )
-import benchmind.muse_spark  # noqa: F401
-import benchmind.baseten_adapter  # noqa: F401
+
 
 def _valid_triage_payload(overrides=None):
     base = {

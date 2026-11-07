@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+
 import pytest
 
 import benchmind
@@ -11,22 +12,19 @@ from benchmind.agent_loop import run_autonomous_loop
 from benchmind.cli import main as cli_main
 from benchmind.copilot import (
     HACKATHON_TEAM_ID,
-    HardwareCopilot,
     analyze_dsp_spectrum,
     analyze_uart_telemetry,
-    build_probe_checklist,
-    build_root_cause_hypotheses,
-    build_sponsor_stack_plan,
     run_hardware_copilot,
     validate_copilot_diagnosis,
 )
 from benchmind.dashboard import (
-    DEFAULT_DASHBOARD_PATH,
     build_dashboard_dataset,
-    generate_dashboard_html,
     write_dashboard,
 )
-from benchmind.triage import HallucinatedEvidenceError, TriageValidationError, WithheldEvidenceViolation
+from benchmind.triage import (
+    HallucinatedEvidenceError,
+    TriageValidationError,
+)
 
 
 def test_version_is_0_2_0():

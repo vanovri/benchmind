@@ -1,2 +1,5 @@
-"""Alias for triage adapter — supports import benchmind.muse_spark"""
-from .triage import *  # noqa: F403,F401
+"""Alias for triage adapter — supports import benchmind.muse_spark."""
+from __future__ import annotations
+
+from .triage import *
+

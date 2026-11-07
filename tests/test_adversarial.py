@@ -1,22 +1,23 @@
 """Adversarial UART & Biquad DF2T tests — corrupted sync, burst CRC, stability."""
-import math
 import struct
 import zlib
+
 import pytest
-from benchmind.telemetry import FRAME_MAGIC, generate_stream, pack_frame, SAMPLE_RATE_HZ
+
+from benchmind.agent_loop import run_autonomous_loop
 from benchmind.dsp_repair import (
     BiquadDF2T,
+    check_biquad_impulse_stability,
+    compute_dft_bin_db,
     design_butterworth_hpf,
     design_butterworth_lpf,
     design_notch_50hz,
     parse_uart_naive,
     parse_uart_repaired,
-    compute_dft_bin_db,
-    compute_rms_mav,
     validate_biquad_stability,
-    check_biquad_impulse_stability,
 )
-from benchmind.agent_loop import run_autonomous_loop
+from benchmind.telemetry import FRAME_MAGIC, generate_stream, pack_frame
+
 
 def _make_chunks_from_bytes(raw: bytes, pattern=(5, 3, 11)):
     chunks = []
@@ -37,7 +38,7 @@ def test_corrupted_uart_sync_word_not_decoded_as_frame():
     corrupted_sync_3 = b"\xFF\xFF" + good_payload + struct.pack("<I", good_crc)
     raw = corrupted_sync_1 + good_frame + corrupted_sync_2 + good_frame + corrupted_sync_3 + good_frame
     chunks = _make_chunks_from_bytes(raw)
-    decoded, rejected = parse_uart_repaired(chunks)
+    decoded, _rejected = parse_uart_repaired(chunks)
     assert len(decoded) == 3
     assert all(seq == 10 for seq, _ in decoded)
     naive, _ = parse_uart_naive(chunks)

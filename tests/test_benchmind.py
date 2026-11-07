@@ -1,6 +1,6 @@
 from benchmind.agent_loop import run_autonomous_loop
-from benchmind.telemetry import generate_stream
 from benchmind.dsp_repair import parse_uart_naive, parse_uart_repaired
+from benchmind.telemetry import generate_stream
 
 
 def test_uart_resynchronization_recovers_all_valid_frames():
