@@ -1,6 +1,8 @@
 # Technical Debt & Performance Ledger: benchmind
 
-Reviewed on 2026-11-07 against the current working tree on disk. All line numbers are 1-based and verified directly against the current production files. Every diff below is a non-destructive engineering proposal, not an applied production edit.
+Crosschecked 2026-11-08 WIB. All code diffs below are proposal-only and have not changed production source. Source references and removed patch lines were checked against this working tree. Runtime speedups remain unmeasured unless evidence is explicitly cited.
+
+Reviewed on 2026-11-08 WIB against the current working tree on disk. All line numbers are 1-based and verified directly against the current production files. Every diff below is a non-destructive engineering proposal, not an applied production edit.
 
 ## TD-01 — Guard `_evaluate_repaired` steady-state slice when `duration_s <= 0.1` (`<= 400` samples)
 
@@ -8,6 +10,7 @@ Reviewed on 2026-11-07 against the current working tree on disk. All line number
 - **Analysis**: Hardcoding `[:400]` and `[400:]` assumes at least `> 400` reconstructed frames (`> 0.1 s` at 4 kHz). For short streams (`duration_s <= 0.1`), `steady_filtered` becomes `[]`, collapsing `repaired_rms`, `repaired_mav`, and DFT bin power to degenerate defaults (`0.0` / `-120.0 dB`).
 
 ```diff
+diff --git a/benchmind/agent_loop.py b/benchmind/agent_loop.py
 --- a/benchmind/agent_loop.py
 +++ b/benchmind/agent_loop.py
 @@ -131,7 +131,8 @@
@@ -39,9 +42,10 @@ Reviewed on 2026-11-07 against the current working tree on disk. All line number
 - **Analysis**: Caller-supplied negative or `>= sample_count` fault indices are silently discarded, causing `injected_faults['corrupted_crc_frames']` to be smaller than requested (for example when `duration_s=0.02` (`80` samples) is called with default `inject_bad_crc_at=(17, 63, 142)`).
 
 ```diff
+diff --git a/benchmind/telemetry.py b/benchmind/telemetry.py
 --- a/benchmind/telemetry.py
 +++ b/benchmind/telemetry.py
-@@ -70,7 +70,10 @@
+@@ -70,6 +70,9 @@
      if sample_count <= 0:
          raise TelemetryValidationError("duration_s is too small to generate at least one sample")
  
@@ -62,6 +66,7 @@ Reviewed on 2026-11-07 against the current working tree on disk. All line number
 - **Analysis**: `resp.read()` reads until EOF without a byte cap; a misconfigured `base_url` or runaway upstream stream can buffer unbounded bytes into memory before `json.loads` runs.
 
 ```diff
+diff --git a/benchmind/triage.py b/benchmind/triage.py
 --- a/benchmind/triage.py
 +++ b/benchmind/triage.py
 @@ -604,7 +604,10 @@

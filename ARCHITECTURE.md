@@ -1,6 +1,8 @@
 # Architecture: benchmind
 
-Reviewed on 2026-11-07 against the local working tree (`C:/Users/ardhy/Projects/benchmind`). `graphify-out/graph.json` provides the local AST symbol graph.
+Crosscheck: 2026-11-08 WIB. The repository-local offline checks completed with exit code 0 in an interpreter/environment containing the declared dependencies. Hardware, live providers, deployment and unexecuted CI platforms are separate evidence boundaries.
+
+Reviewed on 2026-11-07 against the local working tree (`.`). `graphify-out/graph.json` provides the local AST symbol graph.
 
 ## 1. System Context & Data Flow
 
@@ -25,18 +27,18 @@ Engineer["Engineer / CI"] --> CLI["benchmind.cli"]
 sequenceDiagram
 actor Eng as Engineer
     participant CLI as benchmind.cli
-    participant Loop as agent_loop.py
+    participant Pipeline as agent_loop.py
     participant DSP as dsp_repair.py
     participant Tri as triage.py
     Eng->>CLI: python -m benchmind.cli --output report.json
-    CLI->>Loop: run_autonomous_loop()
-    Loop->>DSP: parse_uart_naive() vs parse_uart_repaired()
-    DSP-->>Loop: Validated frames + isolated CRC-32 faults
-    Loop->>DSP: reconstruct_zoh_frames() + run_df2t_filter_cascade()
-    DSP-->>Loop: Filtered waveform + 50 Hz / 920 Hz attenuation dB
-    Loop->>Tri: adapter.triage() + validate_triage_response()
-    Tri-->>Loop: Hallucination-checked diagnosis (hardwareEvaluated=False)
-    Loop-->>CLI: BenchMindReport + SHA-256 evidence digest
+    CLI->>Pipeline: run_autonomous_loop()
+    Pipeline->>DSP: parse_uart_naive() vs parse_uart_repaired()
+    DSP-->>Pipeline: Validated frames + isolated CRC-32 faults
+    Pipeline->>DSP: reconstruct_zoh_frames() + run_df2t_filter_cascade()
+    DSP-->>Pipeline: Filtered waveform + 50 Hz / 920 Hz attenuation dB
+    Pipeline->>Tri: adapter.triage() + validate_triage_response()
+    Tri-->>Pipeline: Schema and allowed-evidence checked diagnosis (hardwareEvaluated=False)
+    Pipeline-->>CLI: BenchMindReport + SHA-256 evidence digest
 ```
 
 ## 3. Module Breakdown
@@ -59,10 +61,14 @@ actor Eng as Engineer
 ## 5. Verification Commands
 
 ```powershell
-Set-Location 'C:\Users\ardhy\Projects\benchmind'
+Set-Location '.'
 & 'C:\Python314\python.exe' -m pytest -q
 ```
 
 ## 6. Integration Boundaries
 
 Operates on synthetic 4 kHz telemetry (`hardwareEvaluated=False`); no physical STM32 board, audio capture, or live LLM call is required for local verification.
+
+## Metric and checklist interpretation
+
+The actual filter cascade uses a 50 Hz notch with Q=12. A README example mentioning Q=30 does not change that execution path. Copilot root causes come from four predefined templates with fixed confidence values. Checklist verified flags reflect software report conditions, not physical bench measurements. The baud-drift label uses a stray-byte ratio heuristic. The displayed SNR gain is derived from an RMS ratio and does not independently separate signal power from noise power. Sponsor plans contain fixed metrics and configured-key mode flags, including the Modal flag. These fields do not prove provider execution. The browser fault simulator calculates illustrative counts algebraically instead of running the UART byte parser.

@@ -41,7 +41,7 @@ Full benchmark telemetry and statistical breakdown are available in [`docs/provi
 
 ## Quick Start
 ```powershell
-cd C:\Users\ardhy\Projects\benchmind
+cd .
 C:\Python314\python.exe -m pytest -q
 C:\Python314\python.exe -m benchmind.cli --output evidence/benchmind-verification.json --dashboard web/index.html
 ```
