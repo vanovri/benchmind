@@ -12,7 +12,7 @@ import urllib.request
 import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Self
+from typing import Any
 
 import pytest
 
@@ -425,7 +425,7 @@ def test_call_baseten_muse_spark_envelope_variants_and_fallbacks(
     class _FakeHTTPResponse(io.BytesIO):
         status = 200
 
-        def __enter__(self) -> Self:
+        def __enter__(self) -> _FakeHTTPResponse:
             return self
 
         def __exit__(self, *_exc: object) -> None:
@@ -544,7 +544,7 @@ def test_copilot_env_helpers_and_mocked_live_sponsor_ping(monkeypatch: pytest.Mo
     class _MockOKResponse(io.BytesIO):
         status = 200
 
-        def __enter__(self) -> Self:
+        def __enter__(self) -> _MockOKResponse:
             return self
 
         def __exit__(self, *_exc: object) -> None:
