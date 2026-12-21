@@ -5,9 +5,9 @@ A Python signal-diagnostics demonstration with synthetic waveforms, deterministi
 ## Implementation
 
 - [Telemetry generation and parsing](benchmind/telemetry.py).
-- [Signal-processing checks](benchmind/dsp_repair.py) and [fault triage](benchmind/triage.py).
-- [Candidate-evaluation loop](benchmind/agent_loop.py) and [model adapter](benchmind/copilot.py).
-- [Local dashboard generator](benchmind/dashboard.py) and [tests](tests/).
+- [Signal-processing checks](benchmind/dsp_repair.py) and [fault triage & model adapter](benchmind/triage.py).
+- [Candidate-evaluation loop](benchmind/agent_loop.py) and [rule-based hardware copilot](benchmind/copilot.py).
+- [CLI entry point](benchmind/cli.py), [local dashboard generator](benchmind/dashboard.py), and [tests](tests/).
 
 ## Setup and verification
 
@@ -19,6 +19,14 @@ python -m pip install pytest pytest-cov
 python -m pytest -q
 ```
 
+Run the CLI locally to generate a verification report, copilot diagnosis, or standalone HTML dashboard:
+
+```sh
+python -m benchmind.cli --output evidence/benchmind-verification.json
+python -m benchmind.cli --dashboard web/index.html
+python -m benchmind.cli --copilot-only
+```
+
 The [CI workflow](.github/workflows/ci.yml) runs the suite on Windows and Linux. Inspect [current CI results](https://github.com/vanovri/benchmind/actions) for the tested commit and Python versions.
 
 ## Recorded demonstration
@@ -27,7 +35,7 @@ The [CI workflow](.github/workflows/ci.yml) runs the suite on Windows and Linux.
 - [Release video](https://github.com/vanovri/benchmind/releases/download/v0.2.0/benchmind-v02-hackathon-demo-1920x1080.mp4).
 - [Caption file](docs/benchmind-v02-hackathon-demo-1920x1080.srt).
 
-The previous portfolio dashboard URL is no longer published. Generate a dashboard locally with the source module rather than relying on that retired route.
+The previous portfolio dashboard URL is no longer published. Generate a dashboard locally with `python -m benchmind.cli --dashboard web/index.html` rather than relying on that retired route.
 
 ## Scope
 

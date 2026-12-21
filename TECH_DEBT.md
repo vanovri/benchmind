@@ -34,7 +34,7 @@ diff --git a/benchmind/agent_loop.py b/benchmind/agent_loop.py
      repaired_920hz_db = compute_dft_bin_db(steady_filtered, 920.0, SAMPLE_RATE_HZ)
 ```
 
-- **Validation**: Test `run_autonomous_loop(duration_s=0.05)` and verify default `duration_s=0.5` (`2000` samples -> `min(400, 400) == 400`) preserves identical hashes and metrics.
+- **Validation**: Test `_evaluate_repaired` against `generate_stream(duration_s=0.05)` (`run_autonomous_loop` accepts `voice_prompt` and `pcb_target`, not `duration_s`) and verify default `duration_s=0.5` (`2000` samples -> `min(400, 400) == 400`) preserves identical hashes and metrics.
 
 ## TD-02 — Reject out-of-range `inject_bad_crc_at` frame indices instead of silently dropping them
 
@@ -58,7 +58,7 @@ diff --git a/benchmind/telemetry.py b/benchmind/telemetry.py
      return sample_count, fault_indices, normalized_pattern
 ```
 
-- **Validation**: Check callers passing short `duration_s` with default `inject_bad_crc_at`, add explicit negative-index tests, and run `C:\Python314\python.exe -m pytest -q`.
+- **Validation**: Note that `tests/test_comprehensive_suite.py::test_generate_stream_deduplicates_and_bounds_fault_indices` currently asserts bounded filtering of out-of-range indices (`(-5, 10, 10, 42, 200, 9999)`); adopting this proposal requires explicitly updating that contract test, checking callers passing short `duration_s` with default `inject_bad_crc_at`, and running `python -m pytest -q`.
 
 ## TD-03 — Bound HTTP response byte read in `call_baseten_muse_spark`
 

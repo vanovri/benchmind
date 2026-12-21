@@ -18,7 +18,7 @@ Engineer["Engineer / CI"] --> CLI["benchmind.cli"]
     Triage -. optional BASETEN_API_KEY .-> Baseten["Baseten OpenAI-Compatible API"]
     Triage --> Offline["deterministic_offline_triage (Strict E1-E6 / F1-F5 Gate)"]
     Loop --> Copilot["copilot.run_hardware_copilot"]
-    CLI --> Dash["dashboard.write_dashboard_html -> web/index.html"]
+    CLI --> Dash["dashboard.write_dashboard -> web/index.html"]
 ```
 
 ## 2. Execution & Pipeline Sequence
@@ -52,7 +52,7 @@ actor Eng as Engineer
 | `benchmind/copilot.py` | Rule-based root-cause hypothesis ranker, benchtop probe checklist generator, and optional loopback/provider ping. |
 | `benchmind/dashboard.py` | Standalone XSS-hardened HTML/Canvas oscilloscope & fault-simulator generator (`web/index.html`). |
 | `benchmind/cli.py` | Command-line entrypoint for JSON verification reports, copilot output, and dashboard generation. |
-| `tests/` | Pytest suites (`test_benchmind.py`, `test_adversarial.py`, `test_triage_adapter.py`, `test_copilot_and_dashboard.py`, `test_comprehensive_suite.py`) with external-network guard in `conftest.py`. |
+| `tests/` | Pytest suites (`test_benchmind.py`, `test_adversarial.py`, `test_triage_adapter.py`, `test_copilot_and_dashboard.py`, `test_comprehensive_suite.py`, `test_edge_cases.py`) with external-network guard in `conftest.py`. |
 
 ## 4. State Management & Failure Handling
 
@@ -60,9 +60,8 @@ actor Eng as Engineer
 
 ## 5. Verification Commands
 
-```powershell
-Set-Location '.'
-& 'C:\Python314\python.exe' -m pytest -q
+```sh
+python -m pytest -q
 ```
 
 ## 6. Integration Boundaries
@@ -71,4 +70,4 @@ Operates on synthetic 4 kHz telemetry (`hardwareEvaluated=False`); no physical S
 
 ## Metric and checklist interpretation
 
-The actual filter cascade uses a 50 Hz notch with Q=12. A README example mentioning Q=30 does not change that execution path. Copilot root causes come from four predefined templates with fixed confidence values. Checklist verified flags reflect software report conditions, not physical bench measurements. The baud-drift label uses a stray-byte ratio heuristic. The displayed SNR gain is derived from an RMS ratio and does not independently separate signal power from noise power. Sponsor plans contain fixed metrics and configured-key mode flags, including the Modal flag. These fields do not prove provider execution. The browser fault simulator calculates illustrative counts algebraically instead of running the UART byte parser.
+The actual filter cascade uses a 50 Hz notch with Q=12 (`run_df2t_filter_cascade` and `agent_loop.py` pass `notch_q=12.0`), overriding `design_notch_50hz`'s standalone default `q=30.0`. Copilot root causes come from four predefined templates with fixed confidence values. Checklist verified flags reflect software report conditions, not physical bench measurements. The baud-drift label uses a stray-byte ratio heuristic. The displayed SNR gain is derived from an RMS ratio and does not independently separate signal power from noise power. Sponsor plans contain fixed metrics and configured-key mode flags, including the Modal flag. These fields do not prove provider execution. The browser fault simulator calculates illustrative counts algebraically instead of running the UART byte parser.
