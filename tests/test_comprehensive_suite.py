@@ -425,12 +425,6 @@ def test_call_baseten_muse_spark_envelope_variants_and_fallbacks(
     class _FakeHTTPResponse(io.BytesIO):
         status = 200
 
-        def __enter__(self) -> _FakeHTTPResponse:
-            return self
-
-        def __exit__(self, *_exc: object) -> None:
-            self.close()
-
     monkeypatch.setattr(urllib.request, "urlopen", lambda *_a, **_kw: _FakeHTTPResponse(raw_bytes))
 
     result = call_baseten_muse_spark(
@@ -543,12 +537,6 @@ def test_copilot_env_helpers_and_mocked_live_sponsor_ping(monkeypatch: pytest.Mo
 
     class _MockOKResponse(io.BytesIO):
         status = 200
-
-        def __enter__(self) -> _MockOKResponse:
-            return self
-
-        def __exit__(self, *_exc: object) -> None:
-            self.close()
 
     def _fake_urlopen(req: Any, **_kw: Any) -> _MockOKResponse:
         captured_urls.append(req.full_url)

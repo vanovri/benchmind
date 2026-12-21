@@ -26,13 +26,13 @@ def isolate_offline_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for env_name in _PROVIDER_ENV_VARS:
         monkeypatch.delenv(env_name, raising=False)
 
-    original_urlopen = urllib.request.urlopen
+    loopback_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def _loopback_only_urlopen(request: Any, *args: Any, **kwargs: Any) -> Any:
         url = request.full_url if hasattr(request, "full_url") else str(request)
         host = urllib.parse.urlsplit(url).hostname
         if host not in {"localhost", "127.0.0.1", "::1"}:
             raise urllib.error.URLError(f"External network blocked in offline test suite: {host}")
-        return original_urlopen(request, *args, **kwargs)
+        return loopback_opener.open(request, *args, **kwargs)
 
     monkeypatch.setattr(urllib.request, "urlopen", _loopback_only_urlopen)
