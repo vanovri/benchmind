@@ -40,6 +40,8 @@ from benchmind.telemetry import (
 )
 from benchmind.triage import (
     BASETEN_MODEL_ID,
+    HallucinatedEvidenceError,
+    HallucinatedFindingError,
     TriageValidationError,
     call_baseten_muse_spark,
     deterministic_offline_triage,
@@ -144,6 +146,16 @@ def test_triage_schema_validation_edge_inputs() -> None:
     nested_hw_true["diagnostics"]["hardwareEvaluated"] = True
     with pytest.raises(TriageValidationError, match="explicit False"):
         validate_triage_response(nested_hw_true)
+
+    bad_scalar_evidence = copy.deepcopy(nested_hw)
+    bad_scalar_evidence["evidence_ids"] = "E99"
+    with pytest.raises(HallucinatedEvidenceError, match="E99"):
+        validate_triage_response(bad_scalar_evidence)
+
+    bad_scalar_finding = copy.deepcopy(nested_hw)
+    bad_scalar_finding["finding_ids"] = "F99"
+    with pytest.raises(HallucinatedFindingError, match="F99"):
+        validate_triage_response(bad_scalar_finding)
 
 
 def test_triage_is_live_available_and_legacy_offline_diagnostic_aliases(
