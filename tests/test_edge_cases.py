@@ -168,7 +168,7 @@ def test_triage_is_live_available_and_legacy_offline_diagnostic_aliases(
 
 
 @pytest.mark.parametrize(
-    ("wire_obj", "expect_live"),
+    ("wire_obj", "expect_live", "expected_error"),
     [
         # Top-level dict content + snake_case hardware_evaluated + omitted model
         (
@@ -184,17 +184,43 @@ def test_triage_is_live_available_and_legacy_offline_diagnostic_aliases(
                 }
             },
             True,
+            None,
+        ),
+        # Snake-case hardware_evaluated=True must NOT be silently overwritten with False
+        (
+            {
+                "content": {
+                    "evidence_ids": ["E1", "E2"],
+                    "finding_ids": ["F1"],
+                    "diagnostics": {
+                        "uart_crc32_validated": True,
+                        "biquad_df2t_validated": True,
+                    },
+                    "hardware_evaluated": True,
+                }
+            },
+            False,
+            "TriageValidationError",
         ),
         # Prose with no JSON object -> triggers deterministic offline fallback
-        ({"choices": [{"message": {"content": "No structured JSON payload here."}}]}, False),
-        # JSON array instead of JSON object -> triggers deterministic offline fallback
-        ({"choices": [{"message": {"content": "[1, 2, 3]"}}]}, False),
+        (
+            {"choices": [{"message": {"content": "No structured JSON payload here."}}]},
+            False,
+            "No JSON",
+        ),
+        # JSON array instead of JSON object -> rejected as TriageValidationError
+        (
+            {"choices": [{"message": {"content": "[1, 2, 3]"}}]},
+            False,
+            "Expected JSON object",
+        ),
     ],
 )
 def test_call_baseten_muse_spark_content_extraction_and_normalization(
     monkeypatch: pytest.MonkeyPatch,
     wire_obj: dict[str, Any],
     expect_live: bool,
+    expected_error: str | None,
 ) -> None:
     """Cover top-level dict content, snake_case hardware_evaluated, prose-only, and JSON-array errors."""
     raw_bytes = json.dumps(wire_obj).encode("utf-8")
@@ -219,6 +245,8 @@ def test_call_baseten_muse_spark_content_extraction_and_normalization(
         assert result["mode"] == "offline_deterministic_fallback"
         assert result["offline"] is True
         assert "_live_error" in result
+        assert expected_error is not None
+        assert expected_error in result["_live_error"]
 
 
 def test_copilot_baseten_ping_fallback_and_no_key_guard(
