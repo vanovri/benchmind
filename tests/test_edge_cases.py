@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import io
 import json
+import os
 import runpy
 import subprocess
 import sys
@@ -313,8 +314,15 @@ def test_cli_module_execution_end_to_end_and_main_guard(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verify real `python -m benchmind.cli` execution and __main__ entrypoint guard."""
+    repo_root = Path(__file__).resolve().parent.parent
     out_json = tmp_path / "report.json"
     out_html = tmp_path / "index.html"
+    monkeypatch.chdir(tmp_path)
+    sub_env = os.environ.copy()
+    existing_pythonpath = sub_env.get("PYTHONPATH", "")
+    sub_env["PYTHONPATH"] = (
+        f"{repo_root}{os.pathsep}{existing_pythonpath}" if existing_pythonpath else str(repo_root)
+    )
     proc = subprocess.run(
         [
             sys.executable,
@@ -326,6 +334,8 @@ def test_cli_module_execution_end_to_end_and_main_guard(
             "--dashboard",
             str(out_html),
         ],
+        cwd=str(repo_root),
+        env=sub_env,
         capture_output=True,
         text=True,
         check=False,
