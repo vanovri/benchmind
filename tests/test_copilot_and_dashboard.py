@@ -18,7 +18,9 @@ from benchmind.copilot import (
     validate_copilot_diagnosis,
 )
 from benchmind.dashboard import (
+    DEFAULT_DASHBOARD_PATH,
     build_dashboard_dataset,
+    generate_dashboard_html,
     write_dashboard,
 )
 from benchmind.triage import (
@@ -140,6 +142,11 @@ def test_dashboard_generator_outputs_self_contained_html(tmp_path: Path):
     assert "25.5 dB" in html
     assert "Interactive Byte-Stream Fault Injection Simulator" in html
     assert "Meta Llama" in html and "Baseten" in html and "Fireworks AI" in html and "Modal" in html
+
+
+def test_tracked_dashboard_matches_the_generator():
+    # If this fails, run: python -m benchmind.cli --dashboard web/index.html
+    assert DEFAULT_DASHBOARD_PATH.read_text(encoding="utf-8") == generate_dashboard_html()
 
 
 def test_cli_flags_output_and_dashboard(tmp_path: Path):
